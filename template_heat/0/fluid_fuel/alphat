@@ -1,0 +1,46 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    location    "0/fluid_fuel";
+    object      alphat;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [1 -1 -1 0 0 0 0]; // Mass diffusivity [kg/(m s)] for compressible thermo
+
+internalField   uniform 0; // Quiescent/laminar initial condition
+
+boundaryField
+{
+    // --- Interface Touching the Surrounding Solid Tank Wall ---
+    fluid_fuel_to_tankWall
+    {
+        type            compressible::alphatJayatillekeWallFunction;
+        Prt             0.85; // Turbulent Prandtl number for liquid fuel
+        value           uniform 0;
+    }
+
+    // --- Free Surface Interface Facing the Ullage Gas ---
+    fluid_fuel_to_fluid_ullage
+    {
+        type            calculated;
+        value           uniform 0;
+    }
+
+    // --- 2D Symmetry Planes ---
+    frontAndBack
+    {
+        type            empty;
+    }
+}
+
+// ************************************************************************* //

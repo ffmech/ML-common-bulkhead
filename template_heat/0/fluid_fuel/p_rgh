@@ -1,0 +1,45 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2412                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    location    "0/fluid_fuel";
+    object      p_rgh;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [1 -1 -2 0 0 0 0]; // Pressure dimensions: Pa [kg/(m s^2)]
+
+internalField   uniform 101325; // Standard atmospheric pressure in Pascals
+
+boundaryField
+{
+    // --- Interface Touching the Surrounding Solid Tank Wall ---
+    fluid_fuel_to_tankWall
+    {
+        type            fixedFluxPressure;
+        value           uniform 101325;
+    }
+
+    // --- Free Surface Interface Facing the Ullage Gas ---
+    fluid_fuel_to_fluid_ullage
+    {
+        type            fixedFluxPressure;
+        value           uniform 101325;
+    }
+
+    // --- 2D Symmetry Planes ---
+    frontAndBack
+    {
+        type            empty;
+    }
+}
+
+// ************************************************************************* //

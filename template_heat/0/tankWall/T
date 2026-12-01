@@ -1,0 +1,84 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2412                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    location    "0/tankWall";
+    object      T;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 0 0 1 0 0 0];
+
+internalField   uniform 293.15; // Initial solid aluminum temperature [K] (~20°C)
+
+boundaryField
+{
+    // --- Cryogenic Top Surface (Exposed to LOX) ---
+    top_LOX_surface
+    {
+        type            externalWallHeatFluxTemperature;
+        mode            coefficient;
+        Ta              constant 90.15; // Ambient LOX temperature (-183 C)
+        h               constant 500;   // Heat transfer coefficient [W/m²K]
+        kappaMethod     solidThermo;    // Look up K from the solid properties
+        value           uniform 293.15;
+    }
+
+    // --- Exterior Outer Walls (Exposed to Ambient Air) ---
+    side_outer_walls
+    {
+        type            externalWallHeatFluxTemperature;
+        mode            flux;
+        q               __HEAT_FLUX__; // e.g. 50.0 (W/m2)
+		
+		// 2. Convection to Ambient
+        h               uniform 10.0;          // Heat transfer coefficient [W/(m^2 K)]
+        Ta              uniform 293.15;        // Ambient external temperature [K]
+		
+		kappaMethod     solidThermo;
+        value           uniform 293.15;
+    }
+
+    bottom_outer_wall
+    {
+        type            externalWallHeatFluxTemperature;
+        mode            coefficient;
+        Ta              constant 293.15; // Ambient air temperature (20 C)
+        h               constant 10;   // Heat transfer coefficient [W/m²K]
+        kappaMethod     solidThermo;    // Look up K from the solid properties
+        value           uniform 293.15;
+    }
+
+    // --- Internal Interfaces Touching the Fluids (Coupled Heat Conduction) ---
+    tankWall_to_fluid_fuel
+    {
+        type            compressible::turbulentTemperatureCoupledBaffleMixed;
+        Tnbr            T;
+        kappaMethod     solidThermo;
+        value           uniform 293.15;
+    }
+
+    tankWall_to_fluid_ullage
+    {
+        type            compressible::turbulentTemperatureCoupledBaffleMixed;
+        Tnbr            T;
+        kappaMethod     solidThermo;
+        value           uniform 293.15;
+    }
+
+    // --- 2D Symmetry Planes ---
+    frontAndBack
+    {
+        type            empty;
+    }
+}
+
+// ************************************************************************* //

@@ -1,0 +1,62 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2412                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    location    "0/tankWall";
+    object      p;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [1 -1 -2 0 0 0 0];
+internalField   uniform 101325; // Standard atmospheric pressure [Pa]
+
+boundaryField
+{
+    // --- External Boundaries ---
+    top_LOX_surface
+    {
+        type            calculated;
+        value           uniform 101325;
+    }
+
+    side_outer_walls
+    {
+        type            calculated;
+        value           uniform 101325;
+    }
+
+    bottom_outer_wall
+    {
+        type            calculated;
+        value           uniform 101325;
+    }
+
+    // --- Internal Touching Interfaces (Created by splitMeshRegions) ---
+    tankWall_to_fluid_fuel
+    {
+        type            calculated;
+        value           uniform 101325;
+    }
+
+    tankWall_to_fluid_ullage
+    {
+        type            calculated;
+        value           uniform 101325;
+    }
+
+    // --- 2D Planes ---
+    frontAndBack
+    {
+        type            empty;
+    }
+}
+
+// ************************************************************************* //

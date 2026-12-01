@@ -1,0 +1,43 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2412                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volVectorField;
+    location    "0/fluid_fuel";
+    object      U;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 1 -1 0 0 0 0]; // Velocity dimensions: m/s
+
+internalField   uniform (0 0 0); // Initially at rest
+
+boundaryField
+{
+    // --- Solid Tank Wall (Viscous No-Slip Condition) ---
+    fluid_fuel_to_tankWall
+    {
+        type            noSlip;
+    }
+
+    // --- Free Surface Interface Facing the Ullage Gas ---
+    fluid_fuel_to_fluid_ullage
+    {
+        type            slip;
+    }
+
+    // --- 2D Symmetry Planes ---
+    frontAndBack
+    {
+        type            empty;
+    }
+}
+
+// ************************************************************************* //

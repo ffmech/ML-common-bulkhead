@@ -1,0 +1,92 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      topoSetDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+W_total         0.2032;              // Full Width = 203.2 mm (8 inches)
+H_total         __TANK_HEIGHT__;              // Height = 254.0 mm (10 inches)
+t_wall          0.00635;              // 6.35 mm Aluminum wall (1/4 inch)
+d_ullage        __ULLAGE_DIST__;     		 // e.g. 0.0400 (40 mm ullage)
+
+X0				-0.001;
+X1				#calc "$t_wall";
+X2				#calc "$W_total - $t_wall";
+X3				#calc "$W_total + 0.001";
+
+Y0				-0.001;
+Y1				#calc "$t_wall";
+Y2				#calc "$H_total - $d_ullage - $t_wall";
+Y3				#calc "$H_total - $t_wall";
+Y4				#calc "$H_total + 0.001";
+
+actions
+(
+    // 1. LIQUID FUEL (Inner domain: X = 0 to 0.10, Y = 0 to 0.10)
+    {
+        name    fuel_cells;
+        type    cellSet;
+        action  new;
+        source  boxToCell;
+        box     ($X1 $Y1 -0.001) ($X2 $Y2 0.001); 
+    }
+    {
+        name    fluid_fuel;
+        type    cellZoneSet;
+        action  new;
+        source  setToCellZone;
+        set     fuel_cells;
+    }
+
+    // 2. ULLAGE GAS (Inner domain: X = 0 to 0.10, Y = 0.10 to 0.15)
+    {
+        name    ullage_cells;
+        type    cellSet;
+        action  new;
+        source  boxToCell;
+        box     ($X1 $Y2 -0.001) ($X2 $Y3 0.001);
+    }
+    {
+        name    fluid_ullage;
+        type    cellZoneSet;
+        action  new;
+        source  setToCellZone;
+        set     ullage_cells;
+    }
+
+    // 3. CONTINUOUS TANK WALL (Includes sides, bottom, and top bulkhead)
+    {
+        name    wall_cells;
+        type    cellSet;
+        action  new;
+        source  boxToCell;
+        box     ($X0 $Y0 -0.001) ($X3 $Y4 0.001);
+    }
+    // Subtract fluid_fuel and fluid_ullage
+    {
+        name    wall_cells;
+        type    cellSet;
+        action  subtract;
+        source  boxToCell;
+        box     ($X1 $Y1 -0.001) ($X2 $Y3 0.001);
+    }
+    {
+        name    tankWall;
+        type    cellZoneSet;
+        action  new;
+        source  setToCellZone;
+        set     wall_cells;
+    }
+);
+
+// ************************************************************************* //

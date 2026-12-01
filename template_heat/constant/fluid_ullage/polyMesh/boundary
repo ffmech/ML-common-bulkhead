@@ -1,0 +1,50 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2412                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    arch        "LSB;label=32;scalar=64";
+    class       polyBoundaryMesh;
+    location    "constant/fluid_ullage/polyMesh";
+    object      boundary;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+3
+(
+    frontAndBack
+    {
+        type            empty;
+        inGroups        1(empty);
+        nFaces          1520;
+        startFace       1462;
+    }
+    fluid_ullage_to_fluid_fuel
+    {
+        type            mappedWall;
+        inGroups        1(wall);
+        nFaces          38;
+        startFace       2982;
+        sampleMode      nearestPatchFace;
+        sampleRegion    fluid_fuel;
+        samplePatch     fluid_fuel_to_fluid_ullage;
+    }
+    fluid_ullage_to_tankWall
+    {
+        type            mappedWall;
+        inGroups        1(wall);
+        nFaces          78;
+        startFace       3020;
+        sampleMode      nearestPatchFace;
+        sampleRegion    tankWall;
+        samplePatch     tankWall_to_fluid_ullage;
+    }
+)
+
+// ************************************************************************* //

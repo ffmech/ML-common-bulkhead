@@ -1,0 +1,53 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant/fluid_fuel";
+    object      thermophysicalProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+thermoType
+{
+    type            heRhoThermo;
+    mixture         pureMixture;
+    transport       const;
+    thermo          hConst;
+    equationOfState Boussinesq; // Liquid density is modeled as changing
+    specie          specie;
+    energy          sensibleEnthalpy;
+}
+
+mixture
+{
+    specie
+    {
+        molWeight       170; // Methane representation
+    }
+    thermodynamics
+    {
+        Cp              1965;  // Liquid specific heat capacity [J/kg-K]
+        Hf              0;
+    }
+    transport
+    {
+        mu              1.6e-3; // Dynamic viscosity
+        Pr              18.5;    // Prandtl number
+    }
+    equationOfState
+    {
+        rho0            805;   // Liquid density [kg/m3]
+		T0				293.15;
+		beta			9.9e-4;
+    }
+}
+
+// ************************************************************************* //
